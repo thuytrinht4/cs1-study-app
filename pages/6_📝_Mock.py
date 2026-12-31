@@ -8,7 +8,7 @@ AI-marked answers are stored, so the mock also feeds Weak Areas and time reports
 import time
 import streamlit as st
 
-from cs1 import db, auth, ai, scheduler, coach
+from cs1 import db, auth, ai, scheduler, coach, render
 
 st.set_page_config(page_title="Mock Exam - CS1", page_icon="📝", layout="wide")
 uid = auth.require_login()
@@ -204,7 +204,7 @@ if res and res.get("mode") == "ai":
             st.markdown("**Your answer:**")
             st.markdown(f"> {item['answer'] or '(blank)'}")
             st.markdown("**Model answer:**")
-            st.markdown(card["model_answer"], unsafe_allow_html=True)
+            st.markdown(render.card_md(card["model_answer"]), unsafe_allow_html=True)
     st.divider()
     if ai.available():
         st.page_link("pages/2_🎯_Weak_Areas.py",
@@ -227,7 +227,7 @@ else:
             st.markdown("**Your answer:**")
             st.markdown(f"> {st.session_state.get('mock_ans_' + cid, '') or '(blank)'}")
             st.markdown("**Model answer:**")
-            st.markdown(card["model_answer"], unsafe_allow_html=True)
+            st.markdown(render.card_md(card["model_answer"]), unsafe_allow_html=True)
             ms = card.get("mark_scheme")
             if ms:
                 st.markdown("**Mark scheme:**")

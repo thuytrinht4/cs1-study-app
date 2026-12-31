@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timezone
 import streamlit as st
 
-from cs1 import db, scheduler, auth, ai, plan, coach, progress, config, schedule
+from cs1 import db, scheduler, auth, ai, plan, coach, progress, config, schedule, render
 
 st.set_page_config(page_title="Study - CS1", page_icon="📚", layout="centered")
 uid = auth.require_login()
@@ -372,7 +372,7 @@ if deep:
                 st.markdown(f"- {p}")
         st.divider()
         st.markdown("**Model answer**")
-        st.markdown(card["model_answer"], unsafe_allow_html=True)
+        st.markdown(render.card_md(card["model_answer"]), unsafe_allow_html=True)
         render_mark_scheme(card)
         render_followup(card)
         st.divider()
@@ -387,7 +387,7 @@ else:
     else:
         st.divider()
         st.markdown("**Model answer**")
-        st.markdown(card["model_answer"], unsafe_allow_html=True)
+        st.markdown(render.card_md(card["model_answer"]), unsafe_allow_html=True)
         render_mark_scheme(card)
         render_followup(card)
         st.divider()

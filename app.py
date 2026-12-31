@@ -46,6 +46,21 @@ cards = db.get_cards(uid)
 states = db.get_card_states(uid)
 reviews = db.get_reviews(uid)
 answers = db.get_answers(uid)
+
+# ---- corrected built-in cards waiting (cards are copied in at import time)
+stale = seed.outdated(cards)
+n_stale = len(stale["seed"]) + len(stale["exam"])
+if n_stale:
+    st.warning(f"**{n_stale} of your built-in cards have been corrected** since you imported them. "
+               "Updating replaces their text and keeps your review history.")
+    if st.button(f"Update cards ({n_stale})", type="primary"):
+        with st.spinner("Updating…"):
+            if stale["seed"]:
+                seed.import_seed(uid)
+            if stale["exam"]:
+                seed.import_exam(uid)
+        st.rerun()
+
 scoped = config.scope_cards(cards)          # plan/progress over exam questions (default)
 P = plan.compute(profile, scoped, states, reviews)
 

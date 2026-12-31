@@ -105,7 +105,7 @@
     "module": 2,
     "type": "formula",
     "front": "Gamma $X\\sim\\text{Gamma}(\\alpha,\\lambda)$: mean, variance, and its relationships.",
-    "model_answer": "$E[X]=\\alpha/\\lambda$, $\\mathrm{Var}(X)=\\alpha/\\lambda^2$. $\\text{Gamma}(1,\\lambda)=\\text{Exp}(\\lambda)$; sum of $\\alpha$ iid $\\text{Exp}(\\lambda)$; $\\chi^2_k=\\text{Gamma}(k/2,\\tfrac12)$. Right-skewed positive — popular for claim sizes.",
+    "model_answer": "$E[X]=\\alpha/\\lambda$, $\\mathrm{Var}(X)=\\alpha/\\lambda^2$. $\\text{Gamma}(1,\\lambda)=\\text{Exp}(\\lambda)$; for integer $\\alpha$ it is the sum of $\\alpha$ iid $\\text{Exp}(\\lambda)$; $\\chi^2_k=\\text{Gamma}(k/2,\\tfrac12)$. Right-skewed positive — popular for claim sizes.",
     "hint": null,
     "max_marks": 2
   },
@@ -275,7 +275,7 @@
     "module": 2,
     "type": "formula",
     "front": "Define the <b>t</b> and <b>F</b> distributions in terms of normals / chi-squares.",
-    "model_answer": "$t_k=\\dfrac{Z}{\\sqrt{\\chi^2_k/k}}$ ($Z$ and $\\chi^2_k$ independent). $F_{m,n}=\\dfrac{\\chi^2_m/m}{\\chi^2_n/n}$. Note $t_k^2=F_{1,k}$.",
+    "model_answer": "$t_k=\\dfrac{Z}{\\sqrt{\\chi^2_k/k}}$ ($Z$ and $\\chi^2_k$ independent). $F_{m,n}=\\dfrac{\\chi^2_m/m}{\\chi^2_n/n}$ (the two chi-squares <b>independent</b>). Note $t_k^2=F_{1,k}$.",
     "hint": null,
     "max_marks": 2
   },
@@ -504,8 +504,8 @@
     "topic": "4.2 GLMs",
     "module": 4,
     "type": "concept",
-    "front": "What is the <b>deviance</b> and how is it used?",
-    "model_answer": "Deviance $=2\\big(\\ell_{saturated}-\\ell_{model}\\big)$ — a measure of lack of fit (smaller = better). For <b>nested</b> models, the difference in (scaled) deviance is $\\approx\\chi^2_{\\Delta p}$, giving a test of whether extra parameters improve fit.",
+    "front": "Define the <b>scaled deviance</b> and the <b>deviance</b> of a GLM. How are they used?",
+    "model_answer": "Scaled deviance $=2\\big(\\ell_{saturated}-\\ell_{model}\\big)$, using maximised log-likelihoods. Deviance $=\\varphi\\times$ scaled deviance, where $\\varphi$ is the scale parameter. For Poisson and Binomial $\\varphi=1$, so the two are equal; for Normal and Gamma they differ. Smaller = closer fit. For <b>nested</b> models with $\\varphi$ known, the difference in <b>scaled</b> deviance is $\\approx\\chi^2_{\\Delta p}$, giving a test of whether the extra parameters improve the fit.",
     "hint": null,
     "max_marks": 3
   },
@@ -535,7 +535,7 @@
     "module": 4,
     "type": "concept",
     "front": "Pearson vs deviance residuals — and the GLM trap.",
-    "model_answer": "Both standardise the gap between observed and fitted; deviance residuals sum to the deviance and are usually preferred for diagnostics. Trap: the deviance difference test is valid only for <b>nested</b> models — use AIC for non-nested comparisons.",
+    "model_answer": "Both standardise the gap between observed and fitted; the <b>squared</b> deviance residuals sum to the deviance (the residuals themselves do not). Pearson: $\\frac{y-\\hat\\mu}{\\sqrt{V(\\hat\\mu)}}$; deviance: $\\text{sign}(y-\\hat\\mu)\\sqrt{d_i}$, where $d_i$ is observation $i$'s contribution to the deviance. Deviance residuals are usually closer to normal, so preferred for diagnostics. Trap: the deviance difference test is valid only for <b>nested</b> models — use AIC for non-nested comparisons.",
     "hint": null,
     "max_marks": 3
   },
@@ -635,7 +635,7 @@
     "module": 3,
     "type": "r",
     "front": "Test equality of two variances (F-test) and a chi-square goodness-of-fit test.",
-    "model_answer": "<pre>var.test(x, y)                    # F-test, H0: var1 = var2\nchisq.test(observed, p=expected_probs)   # goodness of fit\nchisq.test(table(factorA, factorB))      # association (contingency)</pre>",
+    "model_answer": "<pre>var.test(x, y)                    # F-test, H0: var1 = var2\nchisq.test(observed, p=expected_probs)   # goodness of fit\nchisq.test(table(factorA, factorB), correct=FALSE)  # association (contingency)</pre><div class=\"trap\">Traps: on a 2x2 table R applies Yates' correction unless <code class=\"inline\">correct=FALSE</code>, so the statistic will not match a hand calculation. For goodness of fit R always uses k-1 df; if you estimated parameters from the data, recompute the p-value with fewer df using <code class=\"inline\">pchisq</code>.</div>",
     "hint": null,
     "max_marks": 3
   },
@@ -665,7 +665,7 @@
     "module": 4,
     "type": "r",
     "front": "Fit a <b>Poisson</b> GLM and a <b>logistic</b> GLM, and compare models.",
-    "model_answer": "<pre>m1 <- glm(count ~ x1 + x2, family=poisson(link=\"log\"), data=df)\nm2 <- glm(y ~ x1, family=binomial(link=\"logit\"), data=df)  # logistic\nsummary(m1)              # estimates, deviance, AIC\nAIC(m1, m2)              # compare (lower = better)\nanova(m_small, m_big, test=\"Chisq\")   # nested deviance test</pre>",
+    "model_answer": "<pre>m1 <- glm(count ~ x1, family=poisson(link=\"log\"), data=df)\nm2 <- glm(count ~ x1 + x2, family=poisson(link=\"log\"), data=df)\nb1 <- glm(y ~ x1, family=binomial(link=\"logit\"), data=df)  # logistic\nsummary(m2)                      # estimates, deviance, AIC\nAIC(m1, m2)                      # compare (lower = better)\nanova(m1, m2, test=\"Chisq\")      # nested deviance test</pre><div class=\"trap\">Trap: only compare AICs of models fitted to the <b>same response and data</b>. The AIC of the Poisson model for <code class=\"inline\">count</code> says nothing about the logistic model for <code class=\"inline\">y</code>.</div>",
     "hint": null,
     "max_marks": 3
   },
@@ -704,8 +704,8 @@
     "topic": "R · Estimation",
     "module": 3,
     "type": "r",
-    "front": "Fit a distribution by maximum likelihood in R.",
-    "model_answer": "<pre>library(MASS)\nfitdistr(x, \"gamma\")     # MLE estimates + standard errors\nfitdistr(x, \"exponential\")\n# method of moments (gamma example):\nm <- mean(x); v <- var(x)\nalpha_hat <- m^2/v ; lambda_hat <- m/v</pre>",
+    "front": "Fit a gamma distribution to a sample <code class=\"inline\">x</code> in R by the method of moments and by <b>maximum likelihood</b>.",
+    "model_answer": "<pre># method of moments: second moment uses divisor n, not var(x)\nm <- mean(x); v <- mean((x - m)^2)\nstart <- c(m^2/v, m/v)          # alpha_hat, lambda_hat\n# maximum likelihood: minimise the NEGATIVE log-likelihood\nnll <- function(p) -sum(dgamma(x, shape=p[1], rate=p[2], log=TRUE))\nfit <- optim(log(start), function(q) nll(exp(q)))\nfit&#36;convergence                 # 0 = converged\nexp(fit&#36;par)                    # MLEs of alpha, lambda\n# shortcut and check (also gives standard errors)\nlibrary(MASS); fitdistr(x, \"gamma\")</pre><code class=\"inline\">optim</code> minimises, hence the minus sign; working on the log scale keeps both parameters positive.<div class=\"trap\">Trap: <code class=\"inline\">var(x)</code> divides by n-1, so it does not give the method of moments estimates.</div>",
     "hint": null,
     "max_marks": 3
   },

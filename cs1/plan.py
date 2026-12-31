@@ -26,6 +26,8 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, timedelta, timezone
 
+from . import schedule
+
 # Leave this many days of pure revision before the exam: first-pass coverage
 # (every card seen at least once) must finish this many days before CS1A.
 # 21 = the "3 weeks before" plan. Change here if you want a different buffer.
@@ -66,6 +68,15 @@ def _as_date(value) -> date | None:
     return dt.date() if dt else None
 
 
+def exam_dates(profile: dict) -> tuple[date, date]:
+    """(CS1A, CS1B) dates: the profile's own, unless unset or left over from an
+    earlier sitting's defaults, in which case the current sitting's."""
+    def pick(key, default):
+        d = _as_date(profile.get(key))
+        return default if d is None or d in schedule.SUPERSEDED_EXAM_DATES else d
+    return pick("exam_date_a", schedule.EXAM_A), pick("exam_date_b", schedule.EXAM_B)
+
+
 def first_seen_dates(reviews: list[dict]) -> dict[str, date]:
     """card_id -> date (UTC) of its first-ever review. Defines 'introduced'."""
     out: dict[str, date] = {}
@@ -87,14 +98,14 @@ def compute(profile: dict, cards: list[dict], states: dict,
     now = datetime.now(timezone.utc)
 
     # --- key dates
-    exam_a = _as_date(profile.get("exam_date_a")) or date(2026, 9, 18)
-    exam_b = _as_date(profile.get("exam_date_b")) or date(2026, 9, 22)
+    exam_a, exam_b = exam_dates(profile)
     coverage_target = exam_a - timedelta(days=COVERAGE_BUFFER_DAYS)
     days_to_exam = (exam_a - today).days
     days_to_cov = max(1, (coverage_target - today).days)
 
-    # when the coverage clock started (so idle days count as "behind")
-    plan_start = _as_date(profile.get("created_at")) or today
+    # when the coverage clock started (so idle days count as "behind"); never
+    # before this sitting's schedule, or an older profile would open far behind
+    plan_start = max(_as_date(profile.get("created_at")) or today, schedule.PLAN_START)
     if plan_start > today:
         plan_start = today
 
