@@ -10,8 +10,8 @@
 create table if not exists profiles (
   id              uuid primary key references auth.users(id) on delete cascade,
   display_name    text,
-  exam_date_a     date default '2026-09-18',
-  exam_date_b     date default '2026-09-22',
+  exam_date_a     date default '2027-04-13',
+  exam_date_b     date default '2027-04-15',
   daily_new_limit int  default 18,
   daily_goal_min  int  default 20,
   created_at      timestamptz default now()

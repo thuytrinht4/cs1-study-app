@@ -95,7 +95,7 @@ with st.expander("Per-topic detail (coverage · practice · Good% · strength)",
         "AI mark %": (r["ai_pct"] if r["ai_pct"] is not None else "—"),
         "Strength": r["strength"], "Status": r["label"],
     } for r in rows])
-    styled = tdf.style.applymap(heat_css, subset=["Coverage %", "Good %", "Strength"])
+    styled = tdf.style.map(heat_css, subset=["Coverage %", "Good %", "Strength"])
     st.dataframe(styled, use_container_width=True, hide_index=True, height=460)
 
 st.divider()
@@ -116,7 +116,7 @@ else:
     z = cal.pivot(index="wd", columns="week", values="points")
     txt = cal.pivot(index="wd", columns="week", values="date").astype(str)
     weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
-    xlabels = [(start + timedelta(weeks=w)).strftime("%d %b") for w in sorted(cal["week"].unique())]
+    xlabels = [(start + timedelta(weeks=int(w))).strftime("%d %b") for w in sorted(cal["week"].unique())]
     fig2 = go.Figure(go.Heatmap(
         z=z.values, x=xlabels, y=weekdays, colorscale="Greens", xgap=3, ygap=3,
         hovertext=txt.values, hovertemplate="%{hovertext}: %{z} pts<extra></extra>",

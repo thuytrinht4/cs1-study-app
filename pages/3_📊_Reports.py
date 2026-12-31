@@ -2,14 +2,14 @@
 
 Turns your review/answer history into the numbers that predict your result:
 time on task, accuracy trend, where your hours go, mastery by module, and a
-due-card forecast to the exam so you don't get buried near September.
+due-card forecast to the exam so you don't get buried near the exam.
 """
 from datetime import date, datetime, timezone, timedelta
 import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from cs1 import db, auth, scheduler
+from cs1 import db, auth, plan, scheduler
 
 st.set_page_config(page_title="Reports - CS1", page_icon="📊", layout="wide")
 uid = auth.require_login()
@@ -19,7 +19,7 @@ st.title("Progress & Reports")
 
 profile = db.ensure_profile(uid)
 goal_min = profile.get("daily_goal_min", 20)
-exam_a = date.fromisoformat(str(profile.get("exam_date_a") or "2026-09-18"))
+exam_a, _ = plan.exam_dates(profile)
 
 reviews = db.get_reviews(uid)
 states = db.get_card_states(uid)

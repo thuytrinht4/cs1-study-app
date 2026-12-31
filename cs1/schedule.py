@@ -3,26 +3,34 @@
 This is the *map* (what to focus on each calendar day); the adaptive Plan/FSRS
 layer handles the spacing of recall within it. Design:
 
-  • Learn phase (15 Jun – 9 Aug): cover all 15 CS1 topics, with the high-yield
+  • Learn phase (4 Jan – 28 Feb): cover all 15 CS1 topics, with the high-yield
     ones (MLE, Hypothesis testing, Regression, GLMs, Bayesian, Credibility ⭐)
     getting extra days up front and recurring. Every topic is seen early, leaving
     room to spare.
-  • From Week 6 (20 Jul): timed past-paper sections and R/CS1B work start alongside.
-  • Past-papers phase (10 Aug – 13 Sep): timed papers, mocks, weak-area drilling, R.
-  • CS1A taper (14–17 Sep) → CS1A exam Fri 18 Sep.
-  • CS1B (R) focus (19–21 Sep) → CS1B exam Tue 22 Sep.
+  • From Week 6 (8 Feb): timed past-paper sections and R/CS1B work start alongside.
+  • Past-papers phase (1 Mar – 8 Apr): timed papers, mocks, weak-area drilling, R.
+  • CS1A taper (9–12 Apr) → CS1A exam Tue 13 Apr 2027.
+  • CS1B (R) focus (14 Apr) → CS1B exam Thu 15 Apr 2027.
+
+Exam dates are the IFoA's published April 2027 dates (https://actuaries.org.uk/exam-dates/).
+For a later sitting, change the dates below (and the defaults in schema.sql), and add
+this sitting's dates to SUPERSEDED_EXAM_DATES.
 
 All dates are fixed (the schedule is the same map whenever you open it).
 """
 from datetime import date, timedelta
 
-PLAN_START = date(2026, 6, 15)
-WEEK6 = date(2026, 7, 20)             # past-paper sections begin alongside learning
-PAST_PAPERS_START = date(2026, 8, 10)
-TAPER_START = date(2026, 9, 14)
-EXAM_A = date(2026, 9, 18)            # CS1A theory (Fri)
-CS1B_FOCUS_START = date(2026, 9, 19)
-EXAM_B = date(2026, 9, 22)            # CS1B R (Tue)
+PLAN_START = date(2027, 1, 4)
+WEEK6 = date(2027, 2, 8)              # past-paper sections begin alongside learning
+PAST_PAPERS_START = date(2027, 3, 1)
+TAPER_START = date(2027, 4, 9)
+EXAM_A = date(2027, 4, 13)            # CS1A theory (Tue)
+CS1B_FOCUS_START = date(2027, 4, 14)
+EXAM_B = date(2027, 4, 15)            # CS1B R (Thu)
+
+# Default dates of earlier sittings. Profiles created back then still store them,
+# so treat them as "not set" rather than counting down to an exam that has gone.
+SUPERSEDED_EXAM_DATES = {date(2026, 9, 18), date(2026, 9, 22)}
 
 # the 15 CS1 topics in teaching order; star = high-yield (extra days, recur)
 TOPICS = [
@@ -67,7 +75,7 @@ def for_date(d: date) -> dict:
     base = {"day": day, "date": d, "topic": None, "deck_filter": {"kind": "all", "modules": set()}}
 
     if d < PLAN_START:
-        return {**base, "phase": "Before start", "focus": "Schedule starts 15 Jun 2026",
+        return {**base, "phase": "Before start", "focus": f"Schedule starts {PLAN_START:%d %b %Y}",
                 "activities": []}
     if d == EXAM_A:
         return {**base, "phase": "EXAM DAY", "focus": "CS1A (theory) exam — good luck! 🎯",
@@ -122,7 +130,7 @@ def for_date(d: date) -> dict:
         return {**base, "phase": "Past papers & mocks", "topic": hy, "focus": focus,
                 "activities": acts, "deck_filter": df}
 
-    # ---- CS1A taper (14–17 Sep) ----
+    # ---- CS1A taper ----
     if d < CS1B_FOCUS_START:
         if d == EXAM_A - timedelta(days=1):
             acts = ["Light review only — skim the Method skeletons",
@@ -133,10 +141,10 @@ def for_date(d: date) -> dict:
         return {**base, "phase": "CS1A taper", "focus": "Final CS1A review & formula sheet",
                 "activities": acts, "deck_filter": {"kind": "all", "modules": set()}}
 
-    # ---- CS1B (R) focus (19–21 Sep) ----
+    # ---- CS1B (R) focus ----
     acts = ["R / CS1B past papers in RStudio", "Drill the ~20 core R code patterns",
             "Interpret every output in one sentence; remember set.seed and sd"]
-    return {**base, "phase": "CS1B (R) focus", "focus": "R / CS1B drilling before Tue",
+    return {**base, "phase": "CS1B (R) focus", "focus": f"R / CS1B drilling before {EXAM_B:%A}",
             "activities": acts, "deck_filter": {"kind": "r", "modules": set()}}
 
 

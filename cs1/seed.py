@@ -71,6 +71,19 @@ def import_exam(user_id: str) -> int:
     return len(rows)
 
 
+def outdated(cards: list[dict]) -> dict[str, list[str]]:
+    """Ids of already-imported built-in cards whose text differs from data/*.json,
+    grouped as {"seed": [...], "exam": [...]}. Drives the Home update prompt."""
+    mine = {c["id"]: c for c in cards}
+
+    def changed(built_in, fields):
+        return [b["id"] for b in built_in if b["id"] in mine
+                and any(mine[b["id"]].get(f) != b.get(f) for f in fields)]
+
+    return {"seed": changed(load_seed(), ("front", "model_answer")),
+            "exam": changed(load_exam(), ("front", "model_answer", "mark_scheme"))}
+
+
 def is_seeded(user_id: str) -> bool:
     return len(db.get_cards(user_id)) > 0
 

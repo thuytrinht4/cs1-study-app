@@ -5,7 +5,7 @@ Answers three questions every time you open it:
   2. What should I do TODAY?                              (due + new, by topic)
   3. What's the schedule from here to the exam?           (forecast + coverage)
 """
-from datetime import date
+from datetime import timedelta
 import pandas as pd
 import streamlit as st
 
@@ -49,7 +49,9 @@ def _sched_table(entries):
 with st.expander("📅 Next 7 days", expanded=True):
     st.dataframe(_sched_table(schedule.upcoming(today, 7)),
                  use_container_width=True, hide_index=True)
-with st.expander("🗺️ Full schedule to the exams (the map: all 15 topics learned by 9 Aug)"):
+_learned_by = schedule.PAST_PAPERS_START - timedelta(days=1)
+with st.expander("🗺️ Full schedule to the exams (the map: all 15 topics learned by "
+                 f"{_learned_by:%d %b})"):
     st.dataframe(_sched_table(schedule.full_schedule()),
                  use_container_width=True, hide_index=True, height=460)
 st.caption("This fixed schedule is your map. The adaptive plan below handles the day-to-day "
